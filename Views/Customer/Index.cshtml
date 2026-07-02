@@ -1,0 +1,292 @@
+@model RizkPlatform.Models.User
+@{
+    ViewData["Title"] = "Customer Dashboard";
+    var categories = ViewBag.Categories as List<RizkPlatform.Models.Category> ?? new List<RizkPlatform.Models.Category>();
+}
+
+<div class="container py-4">
+    <!-- Success/Error Alerts -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Welcome Header -->
+    <div class="d-md-flex justify-content-between align-items-center mb-5 animate-fade-in">
+        <div>
+            <h1 class="fw-bold text-dark mb-1">Welcome back, @Model.FullName!</h1>
+            <p class="text-muted mb-0">Manage your active service requests and wallet balance.</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <span class="badge bg-gradient-primary px-3 py-2 fs-6 rounded-pill">Customer Account</span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column: Wallet & Create Request -->
+        <div class="col-lg-4 animate-fade-in" style="animation-delay: 0.1s;">
+            <!-- Wallet Card -->
+            <div class="card border-0 shadow-sm bg-dark text-white mb-4 overflow-hidden" style="border-radius: 16px;">
+                <div class="card-body p-4 position-relative">
+                    <div class="position-absolute top-0 end-0 p-3 opacity-25">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="bi bi-wallet2" viewBox="0 0 16 16">
+                          <path d="M12.136.326A1.5 1.5 0 0 1 14 1.78V3h.5A1.5 1.5 0 0 1 16 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-9a1.5 1.5 0 0 1 1.43-1.493L12.136.326zM5.562 3h1.39L2.305 6.045a.5.5 0 0 0-.158.358V13.5h11v-9a.5.5 0 0 0-.5-.5h-2.228L5.562 3z"/>
+                        </svg>
+                    </div>
+                    <h5 class="text-uppercase text-white-50 small fw-bold mb-3">Rizk Platform Wallet</h5>
+                    <div class="mb-4">
+                        <span class="fs-6 text-white-50">$</span>
+                        <span class="display-5 fw-bold">@(Model.Wallet?.AvailableBalance.ToString("N2") ?? "0.00")</span>
+                        <div class="small text-white-50 mt-1">Available Balance</div>
+                    </div>
+                    <div class="border-top border-secondary pt-3 mt-3 d-flex justify-content-between">
+                        <div>
+                            <span class="text-white-50 small d-block">Frozen Balance</span>
+                            <span class="fw-semibold">$@(Model.Wallet?.FrozenBalance.ToString("N2") ?? "0.00")</span>
+                        </div>
+                        <div>
+                            <form asp-action="AddMockFunds" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-light px-3 py-2" id="btn_add_funds">
+                                    + Add Mock $100
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create Request Card -->
+            <div class="glass-panel p-4 mb-4">
+                <h5 class="fw-bold mb-3 text-dark">Request a Service</h5>
+                <form asp-action="CreateMockRequest" method="post">
+                    <div class="mb-3">
+                        <label for="req_title" class="form-label small fw-semibold">Request Title</label>
+                        <input type="text" class="form-control form-control-sm" name="title" id="req_title" placeholder="e.g. Broken pipes in kitchen" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="req_category" class="form-label small fw-semibold">Service Category</label>
+                        <select class="form-select form-select-sm" name="categoryId" id="req_category" required>
+                            <option value="">Select specialty...</option>
+                            @foreach (var cat in categories)
+                            {
+                                <option value="@cat.Id">@cat.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="req_location" class="form-label small fw-semibold">Service Location</label>
+                        <input type="text" class="form-control form-control-sm" name="location" id="req_location" placeholder="e.g. 123 Main St, Apartment 4" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="req_desc" class="form-label small fw-semibold">Description</label>
+                        <textarea class="form-control form-control-sm" name="description" id="req_desc" rows="3" placeholder="Provide details about the issue..." required style="resize: none;"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-premium w-100 py-2 small" id="btn_post_request">
+                        Submit Service Request
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Column: Requests List with Proposals -->
+        <div class="col-lg-8 animate-fade-in" style="animation-delay: 0.2s;">
+            <div class="glass-panel p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                    <h5 class="fw-bold mb-0 text-dark">Your Service Requests</h5>
+                    <span class="badge bg-secondary rounded-pill px-3">@Model.ServiceRequests.Count Total</span>
+                </div>
+
+                @if (!Model.ServiceRequests.Any())
+                {
+                    <div class="text-center py-5">
+                        <div class="text-muted mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-clipboard2-x opacity-50" viewBox="0 0 16 16">
+                              <path d="M9.5 0a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+                              <path d="M3.5 1h9a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 14.5v-12A1.5 1.5 0 0 1 3.5 1zm0 1a.5.5 0 0 0-.5.5v12a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5v-12a.5.5 0 0 0-.5-.5h-9z"/>
+                              <path d="M8 8.879 6.828 7.707a.5.5 0 0 0-.708.708L7.293 9.58 6.12 10.753a.5.5 0 0 0 .708.708L8 10.293l1.172 1.172a.5.5 0 0 0 .708-.708L8.707 9.58l1.172-1.172a.5.5 0 0 0-.708-.708L8 8.879z"/>
+                            </svg>
+                        </div>
+                        <h6 class="fw-semibold text-secondary">No active service requests found.</h6>
+                        <p class="text-muted small">Submit your first request using the form on the left to start receiving bids from providers!</p>
+                    </div>
+                }
+                else
+                {
+                    foreach (var req in Model.ServiceRequests.OrderByDescending(r => r.Id))
+                    {
+                        <div class="card border-0 mb-4 bg-light shadow-sm" style="border-radius: 12px;">
+                            <div class="card-body p-4">
+                                <div class="d-md-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h5 class="fw-bold mb-1 text-dark">@req.Title</h5>
+                                        <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                                            <span class="badge bg-white text-dark border px-2 py-1">@req.Category.Name</span>
+                                            <span class="small text-muted"><i class="bi bi-geo-alt-fill me-1"></i> @req.Location</span>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2 mt-md-0">
+                                        @if (req.Status == RizkPlatform.Models.ServiceRequestStatus.Open_For_Bidding)
+                                        {
+                                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-1.5 rounded-pill">Open for Bidding</span>
+                                        }
+                                        else if (req.Status == RizkPlatform.Models.ServiceRequestStatus.Provider_Assigned)
+                                        {
+                                            <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-3 py-1.5 rounded-pill">Provider Assigned</span>
+                                        }
+                                        else if (req.Status == RizkPlatform.Models.ServiceRequestStatus.Completed)
+                                        {
+                                            <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-1.5 rounded-pill">Completed</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-1.5 rounded-pill">Cancelled</span>
+                                        }
+                                    </div>
+                                </div>
+                                <p class="text-secondary small mb-3">@req.Description</p>
+
+                                <!-- Proposals list under request -->
+                                @if (req.Status == RizkPlatform.Models.ServiceRequestStatus.Open_For_Bidding)
+                                {
+                                    <div class="border-top pt-3 mt-3">
+                                        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-tags-fill me-1 text-primary"></i> Received Proposals (@req.Proposals.Count)</h6>
+                                        @if (!req.Proposals.Any())
+                                        {
+                                            <p class="text-muted small mb-0">Waiting for providers to submit proposals...</p>
+                                        }
+                                        else
+                                        {
+                                            <div class="list-group">
+                                                @foreach (var proposal in req.Proposals.Where(p => p.Status == RizkPlatform.Models.ProposalStatus.Pending))
+                                                {
+                                                    <div class="list-group-item bg-white border border-light shadow-sm rounded p-3 mb-2 d-md-flex justify-content-between align-items-center">
+                                                        <div>
+                                                            <div class="fw-bold text-dark d-flex align-items-center gap-2">
+                                                                @proposal.Provider.FullName
+                                                                @{
+                                                                    var rankScore = (int)((1.0 - (proposal.Provider.StrikesCount * 0.1)) * 100);
+                                                                }
+                                                                @if (proposal.Provider.StrikesCount > 0)
+                                                                {
+                                                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 small" style="font-size: 11px;">
+                                                                        Rank: @rankScore% (-@(proposal.Provider.StrikesCount * 10)% Penalty)
+                                                                    </span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 small" style="font-size: 11px;">
+                                                                        Rank: @rankScore%
+                                                                    </span>
+                                                                }
+                                                            </div>
+                                                            <div class="text-muted small">Phone: @proposal.Provider.Phone</div>
+                                                            <div class="text-muted small text-truncate" style="max-width: 350px;">
+                                                                Bio: @(proposal.Provider.ProviderProfile?.Bio ?? "No bio available")
+                                                            </div>
+                                                        </div>
+                                                        <div class="mt-3 mt-md-0 d-flex align-items-center gap-3 justify-content-between">
+                                                            <div class="text-end">
+                                                                <div class="text-muted small text-uppercase fw-bold">Visit Fee</div>
+                                                                <div class="fs-5 fw-bold text-gradient">$@proposal.VisitFee.ToString("N2")</div>
+                                                            </div>
+                                                            <form asp-action="AcceptProposal" method="post">
+                                                                <input type="hidden" name="proposalId" value="@proposal.Id" />
+                                                                <button type="submit" class="btn btn-sm btn-premium px-3">
+                                                                    Accept Bid
+                                                                </button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else if (req.Status == RizkPlatform.Models.ServiceRequestStatus.Provider_Assigned)
+                                {
+                                    var acceptedProposal = req.Proposals.FirstOrDefault(p => p.Status == RizkPlatform.Models.ProposalStatus.Accepted);
+                                    var visit = req.Visits.FirstOrDefault(v => v.Status != RizkPlatform.Models.VisitStatus.Completed && v.Status != RizkPlatform.Models.VisitStatus.Cancelled);
+                                    
+                                    if (acceptedProposal != null)
+                                    {
+                                        <div class="border-top pt-3 mt-3 bg-white p-3 rounded shadow-sm border-start border-warning border-4">
+                                            <div class="d-md-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <h6 class="fw-bold text-dark mb-1">Assigned Provider: @acceptedProposal.Provider.FullName</h6>
+                                                    <span class="small text-muted d-block mb-2">Phone: @acceptedProposal.Provider.Phone</span>
+                                                    <span class="badge bg-secondary mb-2">Visit Fee: $@acceptedProposal.VisitFee.ToString("N2")</span>
+                                                    
+                                                    @if (visit != null)
+                                                    {
+                                                        <div class="mt-2">
+                                                            <span class="small text-muted me-1">Visit Status:</span>
+                                                            @if (visit.Status == RizkPlatform.Models.VisitStatus.Pending)
+                                                            {
+                                                                <span class="badge bg-secondary">Pending Arrival</span>
+                                                            }
+                                                            else if (visit.Status == RizkPlatform.Models.VisitStatus.On_The_Way)
+                                                            {
+                                                                <span class="badge bg-info">On The Way</span>
+                                                            }
+                                                            else if (visit.Status == RizkPlatform.Models.VisitStatus.Arrived)
+                                                            {
+                                                                <span class="badge bg-warning text-dark">Arrived / Physically Inspected</span>
+                                                            }
+                                                        </div>
+
+                                                        @if (visit.Status == RizkPlatform.Models.VisitStatus.Arrived && visit.FinalQuote.HasValue)
+                                                        {
+                                                            <div class="mt-3 p-3 bg-light rounded border">
+                                                                <h6 class="fw-bold text-dark mb-2">Final Repair Quote Submitted:</h6>
+                                                                <div class="fs-4 fw-bold text-success mb-2">$@visit.FinalQuote.Value.ToString("N2")</div>
+                                                                <p class="text-muted small">Total payment needed: <strong>$@((acceptedProposal.VisitFee + visit.FinalQuote.Value).ToString("N2"))</strong> (Travel + Repair Cost)</p>
+                                                                
+                                                                <div class="d-flex gap-2 mt-2">
+                                                                    <form asp-action="AcceptFinalQuote" method="post">
+                                                                        <input type="hidden" name="visitId" value="@visit.Id" />
+                                                                        <button type="submit" class="btn btn-sm btn-success px-4 py-2 text-white shadow-sm">
+                                                                            Accept Quote & Pay
+                                                                        </button>
+                                                                    </form>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                    }
+                                                </div>
+                                                @if (visit != null)
+                                                {
+                                                    <div class="mt-3 mt-md-0">
+                                                        <form asp-action="CancelVisit" method="post">
+                                                            <input type="hidden" name="visitId" value="@visit.Id" />
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger px-3 py-1.5">
+                                                                Cancel Job
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

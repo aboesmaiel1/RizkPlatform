@@ -1,0 +1,45 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Application Error";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6 text-center animate-fade-in">
+            <!-- Icon Indicator -->
+            <div class="mb-4">
+                <i class="bi bi-exclamation-triangle-fill text-warning display-1"></i>
+            </div>
+
+            <!-- Error Card -->
+            <div class="glass-panel p-5 shadow border-0" style="border-radius: 20px;">
+                <h2 class="fw-bold text-dark mb-3">Oops! Something went wrong</h2>
+                <p class="text-secondary mb-4">
+                    An unhandled error occurred while processing your request. Our system administration has been notified.
+                </p>
+
+                @if (Model.ShowRequestId)
+                {
+                    <div class="bg-light font-monospace py-2 px-3 rounded text-secondary small mb-4 inline-block border">
+                        <i class="bi bi-hash me-1"></i> Request ID: <code class="text-dark">@Model.RequestId</code>
+                    </div>
+                }
+
+                <div class="p-3 bg-warning bg-opacity-10 border border-warning border-opacity-25 rounded mb-4 small text-start">
+                    <i class="bi bi-info-circle-fill text-warning me-2"></i>
+                    <strong>Troubleshooting Tip:</strong> If you are experiencing repeated errors, please clear your browser cache, log out of the platform, and sign back in.
+                </div>
+
+                <!-- Navigation Options -->
+                <div class="d-flex flex-column flex-sm-row justify-content-center gap-2 mt-2">
+                    <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary px-4 py-2">
+                        <i class="bi bi-arrow-left me-1"></i> Go Back
+                    </a>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-premium px-4 py-2">
+                        <i class="bi bi-house-door me-1"></i> Go to Landing Page
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

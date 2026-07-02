@@ -1,0 +1,454 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var pendingProviders = ViewBag.PendingProviders as List<RizkPlatform.Models.User> ?? new List<RizkPlatform.Models.User>();
+    var pendingRecharges = ViewBag.PendingRecharges as List<RizkPlatform.Models.RechargeRequest> ?? new List<RizkPlatform.Models.RechargeRequest>();
+    var transactionLogs = ViewBag.TransactionLogs as List<RizkPlatform.Models.TransactionLog> ?? new List<RizkPlatform.Models.TransactionLog>();
+    var auditLogs = ViewBag.AuditLogs as List<RizkPlatform.Models.AuditLog> ?? new List<RizkPlatform.Models.AuditLog>();
+    var activeProviders = ViewBag.ActiveProviders as List<RizkPlatform.Models.User> ?? new List<RizkPlatform.Models.User>();
+}
+
+<div class="container py-4">
+    <!-- Success/Error Alerts -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Welcome Header -->
+    <div class="d-md-flex justify-content-between align-items-center mb-5 animate-fade-in">
+        <div>
+            <h1 class="fw-bold text-dark mb-1">System Administrator Panel</h1>
+            <p class="text-muted mb-0">Monitor logs, verify service providers, and manage strikes and recharge requests.</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <span class="badge bg-danger px-3 py-2 fs-6 rounded-pill">Admin Console</span>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="row g-4 mb-5 text-center animate-fade-in" style="animation-delay: 0.1s;">
+        <div class="col-6 col-md-3">
+            <div class="glass-panel p-3">
+                <div class="text-secondary small fw-semibold mb-1">Total Customers</div>
+                <h3 class="fw-bold text-dark mb-0">@ViewBag.TotalCustomers</h3>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="glass-panel p-3">
+                <div class="text-secondary small fw-semibold mb-1">Active Providers</div>
+                <h3 class="fw-bold text-dark mb-0">@ViewBag.VerifiedProviders / @ViewBag.TotalProviders</h3>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="glass-panel p-3">
+                <div class="text-secondary small fw-semibold mb-1">Completed Jobs</div>
+                <h3 class="fw-bold text-dark mb-0">@ViewBag.TotalCompletedJobs</h3>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="glass-panel p-3">
+                <div class="text-secondary small fw-semibold mb-1">Pending Actions</div>
+                <h3 class="fw-bold text-danger mb-0">@(pendingProviders.Count + pendingRecharges.Count)</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Tabs -->
+    <div class="glass-panel p-4 mb-5 animate-fade-in" style="animation-delay: 0.2s;">
+        <ul class="nav nav-pills mb-4 flex-wrap gap-2" id="adminTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active px-4 py-2 fw-semibold" id="providers-tab" data-bs-toggle="pill" data-bs-target="#providers-panel" type="button" role="tab" aria-controls="providers-panel" aria-selected="true">
+                    Provider Verifications <span class="badge bg-danger ms-2">@pendingProviders.Count</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link px-4 py-2 fw-semibold" id="directory-tab" data-bs-toggle="pill" data-bs-target="#directory-panel" type="button" role="tab" aria-controls="directory-panel" aria-selected="false">
+                    Active Providers <span class="badge bg-secondary ms-2">@activeProviders.Count</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link px-4 py-2 fw-semibold" id="recharges-tab" data-bs-toggle="pill" data-bs-target="#recharges-panel" type="button" role="tab" aria-controls="recharges-panel" aria-selected="false">
+                    Wallet Recharge Requests <span class="badge bg-danger ms-2">@pendingRecharges.Count</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link px-4 py-2 fw-semibold" id="logs-tab" data-bs-toggle="pill" data-bs-target="#logs-panel" type="button" role="tab" aria-controls="logs-panel" aria-selected="false">
+                    System Audit Logs
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="adminTabsContent">
+            <!-- 1. Provider Verification Panel -->
+            <div class="tab-pane fade show active" id="providers-panel" role="tabpanel" aria-labelledby="providers-tab">
+                <h5 class="fw-bold text-dark mb-4 border-bottom pb-2">Pending Service Provider Verification</h5>
+                @if (!pendingProviders.Any())
+                {
+                    <div class="text-center py-5">
+                        <p class="text-muted mb-0">No service providers waiting for verification at the moment.</p>
+                    </div>
+                }
+                else
+                {
+                    foreach (var provider in pendingProviders)
+                    {
+                        <div class="card border-0 mb-4 bg-light shadow-sm" style="border-radius: 12px;">
+                            <div class="card-body p-4">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <h5 class="fw-bold text-dark mb-1">@provider.FullName</h5>
+                                        <div class="small text-secondary mb-3">
+                                            Phone: <strong class="text-dark">@provider.Phone</strong> | 
+                                            Location: <strong class="text-dark">@provider.Location</strong> | 
+                                            Category specialty: <strong class="text-primary">@(provider.ProviderProfile?.Category?.Name ?? "N/A")</strong> | 
+                                            Experience: <strong>@(provider.ProviderProfile?.YearsOfExperience ?? 0) years</strong>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <span class="small fw-semibold text-muted d-block mb-1">Professional Bio:</span>
+                                            <p class="small text-dark mb-0 bg-white p-3 rounded border">
+                                                @(provider.ProviderProfile?.Bio ?? "No bio provided.")
+                                            </p>
+                                        </div>
+                                        
+                                        <div class="row small g-3 mb-2">
+                                            <div class="col-sm-6">
+                                                <span class="text-muted d-block fw-semibold">Criminal Record Doc:</span>
+                                                @if (!string.IsNullOrEmpty(provider.ProviderProfile?.CriminalRecord))
+                                                {
+                                                    <a href="@provider.ProviderProfile.CriminalRecord" target="_blank" class="btn btn-sm btn-outline-dark mt-1 px-3 py-1.5"><i class="bi bi-file-earmark-pdf me-1 text-danger"></i> View Criminal Document</a>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted small">Not provided</span>
+                                                }
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <span class="text-muted d-block fw-semibold">National ID Image:</span>
+                                                @if (!string.IsNullOrEmpty(provider.ProviderProfile?.NationalIdCardImage))
+                                                {
+                                                    <a href="@provider.ProviderProfile.NationalIdCardImage" target="_blank" class="btn btn-sm btn-outline-dark mt-1 px-3 py-1.5"><i class="bi bi-image me-1 text-primary"></i> View National ID Card</a>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted small">Not provided</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 d-md-flex align-items-center justify-content-end mt-4 mt-md-0">
+                                        <div class="d-flex gap-2 w-100 justify-content-md-end">
+                                            <form asp-action="VerifyProvider" method="post">
+                                                <input type="hidden" name="providerId" value="@provider.Id" />
+                                                <input type="hidden" name="approve" value="true" />
+                                                <button type="submit" class="btn btn-success px-4 py-2 text-white shadow-sm btn-sm">
+                                                    Approve Application
+                                                </button>
+                                            </form>
+                                            <form asp-action="VerifyProvider" method="post">
+                                                <input type="hidden" name="providerId" value="@provider.Id" />
+                                                <input type="hidden" name="approve" value="false" />
+                                                <button type="submit" class="btn btn-outline-danger px-3 py-2 btn-sm">
+                                                    Reject & Delete
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+
+            <!-- 2. Active Providers Directory Tab -->
+            <div class="tab-pane fade" id="directory-panel" role="tabpanel" aria-labelledby="directory-tab">
+                <h5 class="fw-bold text-dark mb-4 border-bottom pb-2">Active Service Providers Directory</h5>
+                @if (!activeProviders.Any())
+                {
+                    <div class="text-center py-5">
+                        <p class="text-muted mb-0">No active service providers currently registered.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle bg-white rounded shadow-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Provider Name</th>
+                                    <th>Specialty</th>
+                                    <th>Strikes Status</th>
+                                    <th>Location</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var p in activeProviders)
+                                {
+                                    <tr>
+                                        <td><strong>#@p.Id</strong></td>
+                                        <td>
+                                            <div class="fw-semibold text-dark">@p.FullName</div>
+                                            <div class="text-secondary small">Phone: @p.Phone</div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border">@(p.ProviderProfile?.Category?.Name ?? "General")</span>
+                                        </td>
+                                        <td>
+                                            @if (p.IsBanned)
+                                            {
+                                                <span class="badge bg-dark text-white px-3 py-1.5 rounded-pill"><i class="bi bi-x-circle-fill me-1"></i> Banned (Strikes: @p.StrikesCount/3)</span>
+                                            }
+                                            else if (p.StrikesCount == 2)
+                                            {
+                                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-1.5 rounded-pill"><i class="bi bi-exclamation-triangle-fill me-1"></i> Warning (Strikes: 2/3)</span>
+                                            }
+                                            else if (p.StrikesCount == 1)
+                                            {
+                                                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-3 py-1.5 rounded-pill"><i class="bi bi-exclamation-circle-fill me-1"></i> Strikes: 1/3</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-1.5 rounded-pill"><i class="bi bi-shield-check me-1"></i> Healthy (Strikes: 0)</span>
+                                            }
+                                        </td>
+                                        <td class="small text-secondary">@p.Location</td>
+                                        <td class="text-end">
+                                            @if (!p.IsBanned)
+                                            {
+                                                <button class="btn btn-sm btn-outline-danger px-3 py-2" 
+                                                        data-bs-toggle="modal" 
+                                                        data-bs-target="#issueStrikeModal" 
+                                                        data-provider-id="@p.Id" 
+                                                        data-provider-name="@p.FullName">
+                                                    <i class="bi bi-shield-slash me-1"></i> Issue Strike
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn btn-sm btn-outline-secondary px-3 py-2" disabled>
+                                                    Suspended
+                                                </button>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+
+            <!-- 3. Recharge Approval Panel -->
+            <div class="tab-pane fade" id="recharges-panel" role="tabpanel" aria-labelledby="recharges-tab">
+                <h5 class="fw-bold text-dark mb-4 border-bottom pb-2">Pending Offline Wallet Recharge Approvals</h5>
+                @if (!pendingRecharges.Any())
+                {
+                    <div class="text-center py-5">
+                        <p class="text-muted mb-0">No pending wallet recharge requests found.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle bg-white rounded shadow-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Ref ID</th>
+                                    <th>Provider Name</th>
+                                    <th>Deposit Amount</th>
+                                    <th>Deposit Reference Number</th>
+                                    <th>Date Submitted</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in pendingRecharges)
+                                {
+                                    <tr>
+                                        <td><strong>#@r.Id</strong></td>
+                                        <td>
+                                            <div class="fw-semibold text-dark">@r.Wallet.User.FullName</div>
+                                            <div class="text-secondary small">Phone: @r.Wallet.User.Phone</div>
+                                        </td>
+                                        <td><strong class="text-success fs-5">$@r.Amount.ToString("N2")</strong></td>
+                                        <td><code class="fs-6 text-dark font-monospace">@r.ReferenceNumber</code></td>
+                                        <td class="small text-secondary">@r.CreatedAt.ToString("g")</td>
+                                        <td class="text-end">
+                                            <div class="d-inline-flex gap-2">
+                                                <form asp-action="ApproveRecharge" method="post">
+                                                    <input type="hidden" name="requestId" value="@r.Id" />
+                                                    <input type="hidden" name="approve" value="true" />
+                                                    <button type="submit" class="btn btn-success text-white shadow-sm btn-sm px-3">
+                                                        Approve
+                                                    </button>
+                                                </form>
+                                                <form asp-action="ApproveRecharge" method="post">
+                                                    <input type="hidden" name="requestId" value="@r.Id" />
+                                                    <input type="hidden" name="approve" value="false" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                                                        Reject
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+
+            <!-- 4. System Audit Logs Panel -->
+            <div class="tab-pane fade" id="logs-panel" role="tabpanel" aria-labelledby="logs-tab">
+                <div class="row g-4">
+                    <!-- Financial Transactions (TransactionLogs) -->
+                    <div class="col-lg-6">
+                        <div class="card border-0 bg-white p-3 shadow-sm" style="border-radius: 12px;">
+                            <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">Financial Transactions</h5>
+                            @if (!transactionLogs.Any())
+                            {
+                                <p class="text-muted small py-4 text-center">No transaction logs recorded.</p>
+                            }
+                            else
+                            {
+                                <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                                    <table class="table table-sm table-hover align-middle">
+                                        <thead class="table-light sticky-top">
+                                            <tr class="small text-secondary">
+                                                <th>Owner</th>
+                                                <th>Amt</th>
+                                                <th>Type</th>
+                                                <th>Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var txn in transactionLogs)
+                                            {
+                                                <tr class="small">
+                                                    <td>
+                                                        <div class="fw-semibold">@txn.Wallet.User.FullName</div>
+                                                        <span class="text-muted small">@txn.Wallet.User.Role</span>
+                                                    </td>
+                                                    <td><strong class="text-success">$@txn.Amount.ToString("N0")</strong></td>
+                                                    <td>
+                                                        <span class="badge bg-light text-dark border">@txn.Type</span>
+                                                    </td>
+                                                    <td class="text-muted small">@txn.CreatedAt.ToString("MM/dd HH:mm")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- System Audit Events (AuditLogs) -->
+                    <div class="col-lg-6">
+                        <div class="card border-0 bg-white p-3 shadow-sm" style="border-radius: 12px;">
+                            <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">System Action Audits</h5>
+                            @if (!auditLogs.Any())
+                            {
+                                <p class="text-muted small py-4 text-center">No system events audited.</p>
+                            }
+                            else
+                            {
+                                <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                                    <table class="table table-sm table-hover align-middle">
+                                        <thead class="table-light sticky-top">
+                                            <tr class="small text-secondary">
+                                                <th>Admin</th>
+                                                <th>Action Details</th>
+                                                <th>Target</th>
+                                                <th>Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var audit in auditLogs)
+                                            {
+                                                <tr class="small">
+                                                    <td><strong>@audit.Admin.FullName</strong></td>
+                                                    <td><span class="text-dark">@audit.Action</span></td>
+                                                    <td>@(audit.TargetUser?.FullName ?? "System")</td>
+                                                    <td class="text-muted small">@audit.CreatedAt.ToString("MM/dd HH:mm")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= MODALS SECTION ================= -->
+
+<!-- Issue Strike Modal -->
+<div class="modal fade" id="issueStrikeModal" tabindex="-1" aria-labelledby="issueStrikeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+            <div class="modal-header bg-dark text-white border-0 py-3" style="border-top-left-radius: 16px; border-top-right-radius: 16px;">
+                <h5 class="modal-title fw-bold" id="issueStrikeModalLabel"><i class="bi bi-shield-slash-fill text-danger me-1"></i> Issue Strike Violation</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="IssueStrike" method="post">
+                <div class="modal-body p-4">
+                    <input type="hidden" name="providerId" id="modal_strike_providerId" />
+                    
+                    <div class="mb-3">
+                        <span class="text-muted small d-block">Service Provider:</span>
+                        <strong class="text-dark fs-5" id="modal_strike_providerName">Provider Name</strong>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="strike_reason" class="form-label small fw-semibold">Violation / Reason</label>
+                        <textarea class="form-control" name="reason" id="strike_reason" rows="3" placeholder="Provide detailed reasoning for issuing this strike..." required style="resize: none;"></textarea>
+                        <span class="text-muted small mt-1 d-block text-danger"><i class="bi bi-info-circle me-1"></i> Crucial: If a provider reaches 3 strikes, their account is permanently suspended from logging in.</span>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-3 bg-light" style="border-bottom-left-radius: 16px; border-bottom-right-radius: 16px;">
+                    <button type="button" class="btn btn-sm btn-outline-secondary px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-danger text-white px-4">Issue Strike</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Modal Event Listeners to Bind Data Attributes
+        var strikeModal = document.getElementById('issueStrikeModal');
+        if (strikeModal) {
+            strikeModal.addEventListener('show.bs.modal', function (event) {
+                var button = event.relatedTarget;
+                var providerId = button.getAttribute('data-provider-id');
+                var providerName = button.getAttribute('data-provider-name');
+                
+                var inputId = strikeModal.querySelector('#modal_strike_providerId');
+                var textName = strikeModal.querySelector('#modal_strike_providerName');
+                
+                inputId.value = providerId;
+                textName.textContent = providerName;
+            });
+        }
+    </script>
+}

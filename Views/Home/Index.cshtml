@@ -1,0 +1,175 @@
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<!-- Success Alert for successful signup/actions -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="container mt-3">
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+}
+
+<!-- Hero Section -->
+<section class="hero-section text-center position-relative overflow-hidden mb-5">
+    <div class="container py-5 animate-fade-in">
+        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2 rounded-pill mb-3 fw-semibold">
+            🚀 The Smart Service Provider Matching Platform
+        </span>
+        <h1 class="display-3 fw-bold mb-3">
+            Get Professional Help <br />
+            <span class="text-gradient">Without the Hassle</span>
+        </h1>
+        <p class="lead text-muted mx-auto mb-5" style="max-width: 650px;">
+            Connecting customers with top-tier, background-checked service experts in real-time. Post your request, view transparent bids, and pay securely.
+        </p>
+
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                if (User.IsInRole("Customer"))
+                {
+                    <a asp-controller="Customer" asp-action="Dashboard" class="btn btn-premium px-4 py-3 fs-6">
+                        Go to Customer Dashboard
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Auth" asp-action="Logout" class="btn btn-premium px-4 py-3 fs-6">
+                        Logout Session
+                    </a>
+                }
+            }
+            else
+            {
+                <a asp-controller="Auth" asp-action="RegisterCustomer" class="btn btn-premium px-4 py-3 fs-6">
+                    Hire a Professional
+                </a>
+                <a asp-controller="Auth" asp-action="RegisterProvider" class="btn btn-outline-premium px-4 py-3 fs-6">
+                    Join as a Provider
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Stats Showcase -->
+<section class="container mb-5">
+    <div class="row g-4 text-center">
+        <div class="col-md-3 animate-fade-in" style="animation-delay: 0.1s;">
+            <div class="glass-panel p-4">
+                <div class="text-primary stat-number mb-2 text-gradient">15k+</div>
+                <div class="text-secondary small fw-semibold">Completed Requests</div>
+            </div>
+        </div>
+        <div class="col-md-3 animate-fade-in" style="animation-delay: 0.2s;">
+            <div class="glass-panel p-4">
+                <div class="text-primary stat-number mb-2 text-gradient">99.8%</div>
+                <div class="text-secondary small fw-semibold">Background Verified</div>
+            </div>
+        </div>
+        <div class="col-md-3 animate-fade-in" style="animation-delay: 0.3s;">
+            <div class="glass-panel p-4">
+                <div class="text-primary stat-number mb-2 text-gradient">20 Min</div>
+                <div class="text-secondary small fw-semibold">Average Response Time</div>
+            </div>
+        </div>
+        <div class="col-md-3 animate-fade-in" style="animation-delay: 0.4s;">
+            <div class="glass-panel p-4">
+                <div class="text-primary stat-number mb-2 text-gradient">4.9★</div>
+                <div class="text-secondary small fw-semibold">User Satisfaction Rating</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Category List Preview -->
+<section class="container py-5 mb-5">
+    <div class="text-center mb-5 animate-fade-in">
+        <h2 class="fw-bold text-dark">Our Service Categories</h2>
+        <p class="text-muted">Whatever you need, we have verified experts ready to help.</p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        <!-- Plumbing -->
+        <div class="col-md-4 col-lg-3 animate-fade-in" style="animation-delay: 0.1s;">
+            <div class="glass-panel glass-panel-hover p-4 text-center">
+                <div class="fs-1 text-primary mb-3">🚰</div>
+                <h5 class="fw-bold text-dark">Plumbing</h5>
+                <p class="text-muted small mb-0">Leak repairs, drain pipe installations, and faucets.</p>
+            </div>
+        </div>
+        <!-- Electrical Work -->
+        <div class="col-md-4 col-lg-3 animate-fade-in" style="animation-delay: 0.2s;">
+            <div class="glass-panel glass-panel-hover p-4 text-center">
+                <div class="fs-1 text-primary mb-3">⚡</div>
+                <h5 class="fw-bold text-dark">Electrical Work</h5>
+                <p class="text-muted small mb-0">Wiring, outlet diagnostics, lighting, and safety checks.</p>
+            </div>
+        </div>
+        <!-- Home Cleaning -->
+        <div class="col-md-4 col-lg-3 animate-fade-in" style="animation-delay: 0.3s;">
+            <div class="glass-panel glass-panel-hover p-4 text-center">
+                <div class="fs-1 text-primary mb-3">🧹</div>
+                <h5 class="fw-bold text-dark">Home Cleaning</h5>
+                <p class="text-muted small mb-0">Deep house disinfection, vacuuming, and sanitizing.</p>
+            </div>
+        </div>
+        <!-- HVAC / AC Services -->
+        <div class="col-md-4 col-lg-3 animate-fade-in" style="animation-delay: 0.4s;">
+            <div class="glass-panel glass-panel-hover p-4 text-center">
+                <div class="fs-1 text-primary mb-3">❄️</div>
+                <h5 class="fw-bold text-dark">HVAC & AC</h5>
+                <p class="text-muted small mb-0">Air conditioning repair, maintenance, and diagnostics.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="bg-light py-5 border-top border-bottom">
+    <div class="container py-4">
+        <div class="text-center mb-5 animate-fade-in">
+            <h2 class="fw-bold text-dark">How RizkPlatform Works</h2>
+            <p class="text-muted">A simple, transparent process to get tasks finished quickly.</p>
+        </div>
+
+        <div class="row g-4 text-center">
+            <!-- Step 1 -->
+            <div class="col-md-3">
+                <div class="px-3">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-white shadow-sm rounded-circle fw-bold text-primary mb-3" style="width: 50px; height: 50px; font-size: 1.25rem;">1</div>
+                    <h5 class="fw-bold">Submit Request</h5>
+                    <p class="text-muted small">Post details of your issue, describe requirements, and select locations.</p>
+                </div>
+            </div>
+            <!-- Step 2 -->
+            <div class="col-md-3">
+                <div class="px-3">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-white shadow-sm rounded-circle fw-bold text-primary mb-3" style="width: 50px; height: 50px; font-size: 1.25rem;">2</div>
+                    <h5 class="fw-bold">Receive Bids</h5>
+                    <p class="text-muted small">Background-checked local experts review details and pitch custom visit fee proposals.</p>
+                </div>
+            </div>
+            <!-- Step 3 -->
+            <div class="col-md-3">
+                <div class="px-3">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-white shadow-sm rounded-circle fw-bold text-primary mb-3" style="width: 50px; height: 50px; font-size: 1.25rem;">3</div>
+                    <h5 class="fw-bold">Pick Your Match</h5>
+                    <p class="text-muted small">Browse provider profiles, customer reviews, ratings, and experience lists.</p>
+                </div>
+            </div>
+            <!-- Step 4 -->
+            <div class="col-md-3">
+                <div class="px-3">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-white shadow-sm rounded-circle fw-bold text-primary mb-3" style="width: 50px; height: 50px; font-size: 1.25rem;">4</div>
+                    <h5 class="fw-bold">Job Completed</h5>
+                    <p class="text-muted small">Approve the invoice, and transaction values release safely from the wallet system.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

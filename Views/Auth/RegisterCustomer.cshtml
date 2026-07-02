@@ -1,0 +1,72 @@
+@model RizkPlatform.Controllers.RegisterCustomerViewModel
+@{
+    ViewData["Title"] = "Customer Registration";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6 animate-fade-in">
+            <div class="glass-panel glass-panel-hover p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold text-gradient">Customer Account</h2>
+                    <p class="text-muted">Register to find elite service providers instantly</p>
+                </div>
+
+                <form asp-action="RegisterCustomer" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="FullName" class="form-control" id="cust_fullname" placeholder="John Doe" />
+                        <label for="cust_fullname">Full Name</label>
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Phone" class="form-control" id="cust_phone" placeholder="0123456789" />
+                        <label for="cust_phone">Phone Number</label>
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Password" class="form-control" type="password" id="cust_password" placeholder="Password" />
+                        <label for="cust_password">Password</label>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Location" class="form-control" id="cust_location" placeholder="Cairo, Egypt" />
+                        <label for="cust_location">Location Address</label>
+                        <span asp-validation-for="Location" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="form-floating mb-3">
+                                <input asp-for="Latitude" class="form-control" id="cust_latitude" placeholder="30.0444" />
+                                <label for="cust_latitude">Latitude</label>
+                                <span asp-validation-for="Latitude" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-floating mb-3">
+                                <input asp-for="Longitude" class="form-control" id="cust_longitude" placeholder="31.2357" />
+                                <label for="cust_longitude">Longitude</label>
+                                <span asp-validation-for="Longitude" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-premium w-100 py-3 mt-2">Sign Up as Customer</button>
+                </form>
+
+                <div class="text-center mt-4">
+                    <p class="text-muted small mb-0">Already have an account? <a asp-action="Login" class="text-primary fw-bold text-decoration-none">Login here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}
